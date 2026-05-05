@@ -1,0 +1,870 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Smart Hostel Management Information System API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: students
+    description: Student management
+  - name: rooms
+    description: Room management
+  - name: allocations
+    description: Room allocation management
+  - name: fees
+    description: Fee and dues management
+  - name: complaints
+    description: Complaint tracking
+  - name: visitors
+    description: Visitor management
+  - name: dashboard
+    description: Dashboard and analytics
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  # STUDENTS
+  /students:
+    get:
+      operationId: listStudents
+      tags: [students]
+      summary: List all students
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, inactive, graduated]
+      responses:
+        "200":
+          description: List of students
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Student"
+    post:
+      operationId: createStudent
+      tags: [students]
+      summary: Register a new student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStudentBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+
+  /students/{id}:
+    get:
+      operationId: getStudent
+      tags: [students]
+      summary: Get student by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Student
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+    put:
+      operationId: updateStudent
+      tags: [students]
+      summary: Update student
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStudentBody"
+      responses:
+        "200":
+          description: Updated student
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+    delete:
+      operationId: deleteStudent
+      tags: [students]
+      summary: Delete student
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ROOMS
+  /rooms:
+    get:
+      operationId: listRooms
+      tags: [rooms]
+      summary: List all rooms
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [available, occupied, maintenance]
+      responses:
+        "200":
+          description: List of rooms
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Room"
+    post:
+      operationId: createRoom
+      tags: [rooms]
+      summary: Create a room
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRoomBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Room"
+
+  /rooms/{id}:
+    get:
+      operationId: getRoom
+      tags: [rooms]
+      summary: Get room by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Room
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Room"
+    put:
+      operationId: updateRoom
+      tags: [rooms]
+      summary: Update room
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRoomBody"
+      responses:
+        "200":
+          description: Updated room
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Room"
+    delete:
+      operationId: deleteRoom
+      tags: [rooms]
+      summary: Delete room
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ALLOCATIONS
+  /allocations:
+    get:
+      operationId: listAllocations
+      tags: [allocations]
+      summary: List all room allocations
+      parameters:
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+        - name: active
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of allocations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Allocation"
+    post:
+      operationId: createAllocation
+      tags: [allocations]
+      summary: Allocate a room to a student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAllocationBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Allocation"
+
+  /allocations/{id}/end:
+    put:
+      operationId: endAllocation
+      tags: [allocations]
+      summary: End a room allocation (checkout)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Ended allocation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Allocation"
+
+  # FEES
+  /fees:
+    get:
+      operationId: listFees
+      tags: [fees]
+      summary: List fee records
+      parameters:
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, paid, overdue]
+      responses:
+        "200":
+          description: List of fees
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Fee"
+    post:
+      operationId: createFee
+      tags: [fees]
+      summary: Create a fee record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFeeBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Fee"
+
+  /fees/{id}/pay:
+    put:
+      operationId: payFee
+      tags: [fees]
+      summary: Mark fee as paid
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated fee
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Fee"
+
+  /fees/dues-summary:
+    get:
+      operationId: getDuesSummary
+      tags: [fees]
+      summary: Get dues summary per student
+      responses:
+        "200":
+          description: Dues summary
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DuesSummary"
+
+  # COMPLAINTS
+  /complaints:
+    get:
+      operationId: listComplaints
+      tags: [complaints]
+      summary: List all complaints
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [open, in_progress, resolved, closed]
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of complaints
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Complaint"
+    post:
+      operationId: createComplaint
+      tags: [complaints]
+      summary: Register a complaint
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateComplaintBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Complaint"
+
+  /complaints/{id}:
+    put:
+      operationId: updateComplaint
+      tags: [complaints]
+      summary: Update complaint status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateComplaintBody"
+      responses:
+        "200":
+          description: Updated complaint
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Complaint"
+
+  # VISITORS
+  /visitors:
+    get:
+      operationId: listVisitors
+      tags: [visitors]
+      summary: List visitor records
+      parameters:
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+        - name: date
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of visitors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Visitor"
+    post:
+      operationId: createVisitor
+      tags: [visitors]
+      summary: Log a visitor entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateVisitorBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Visitor"
+
+  /visitors/{id}/checkout:
+    put:
+      operationId: checkoutVisitor
+      tags: [visitors]
+      summary: Check out a visitor
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated visitor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Visitor"
+
+  # DASHBOARD
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard overview stats
+      responses:
+        "200":
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Get recent system activity
+      responses:
+        "200":
+          description: Recent activity feed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+
+    Student:
+      type: object
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        cnic:
+          type: string
+        course:
+          type: string
+        semester:
+          type: integer
+        status:
+          type: string
+          enum: [active, inactive, graduated]
+        emergencyContact:
+          type: string
+        createdAt:
+          type: string
+      required: [id, studentId, name, email, phone, course, semester, status, createdAt]
+
+    CreateStudentBody:
+      type: object
+      properties:
+        studentId:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        cnic:
+          type: string
+        course:
+          type: string
+        semester:
+          type: integer
+        status:
+          type: string
+          enum: [active, inactive, graduated]
+        emergencyContact:
+          type: string
+      required: [studentId, name, email, phone, course, semester]
+
+    Room:
+      type: object
+      properties:
+        id:
+          type: integer
+        roomNumber:
+          type: string
+        floor:
+          type: integer
+        type:
+          type: string
+          enum: [single, double, triple]
+        capacity:
+          type: integer
+        occupancy:
+          type: integer
+        status:
+          type: string
+          enum: [available, occupied, maintenance]
+        monthlyFee:
+          type: number
+        createdAt:
+          type: string
+      required: [id, roomNumber, floor, type, capacity, occupancy, status, monthlyFee, createdAt]
+
+    CreateRoomBody:
+      type: object
+      properties:
+        roomNumber:
+          type: string
+        floor:
+          type: integer
+        type:
+          type: string
+          enum: [single, double, triple]
+        capacity:
+          type: integer
+        status:
+          type: string
+          enum: [available, occupied, maintenance]
+        monthlyFee:
+          type: number
+      required: [roomNumber, floor, type, capacity, monthlyFee]
+
+    Allocation:
+      type: object
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        roomId:
+          type: integer
+        studentName:
+          type: string
+        roomNumber:
+          type: string
+        checkInDate:
+          type: string
+        checkOutDate:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+      required: [id, studentId, roomId, studentName, roomNumber, checkInDate, isActive, createdAt]
+
+    CreateAllocationBody:
+      type: object
+      properties:
+        studentId:
+          type: integer
+        roomId:
+          type: integer
+        checkInDate:
+          type: string
+      required: [studentId, roomId, checkInDate]
+
+    Fee:
+      type: object
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        studentName:
+          type: string
+        feeType:
+          type: string
+          enum: [monthly_rent, mess, utility, fine, registration]
+        amount:
+          type: number
+        dueDate:
+          type: string
+        paidDate:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [pending, paid, overdue]
+        month:
+          type: string
+        description:
+          type: string
+        createdAt:
+          type: string
+      required: [id, studentId, studentName, feeType, amount, dueDate, status, month, createdAt]
+
+    CreateFeeBody:
+      type: object
+      properties:
+        studentId:
+          type: integer
+        feeType:
+          type: string
+          enum: [monthly_rent, mess, utility, fine, registration]
+        amount:
+          type: number
+        dueDate:
+          type: string
+        month:
+          type: string
+        description:
+          type: string
+      required: [studentId, feeType, amount, dueDate, month]
+
+    DuesSummary:
+      type: object
+      properties:
+        studentId:
+          type: integer
+        studentName:
+          type: string
+        totalDue:
+          type: number
+        overdueCount:
+          type: integer
+        pendingCount:
+          type: integer
+      required: [studentId, studentName, totalDue, overdueCount, pendingCount]
+
+    Complaint:
+      type: object
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        studentName:
+          type: string
+        category:
+          type: string
+          enum: [maintenance, food, noise, cleanliness, security, other]
+        title:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [open, in_progress, resolved, closed]
+        priority:
+          type: string
+          enum: [low, medium, high]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, studentId, studentName, category, title, description, status, priority, createdAt, updatedAt]
+
+    CreateComplaintBody:
+      type: object
+      properties:
+        studentId:
+          type: integer
+        category:
+          type: string
+          enum: [maintenance, food, noise, cleanliness, security, other]
+        title:
+          type: string
+        description:
+          type: string
+        priority:
+          type: string
+          enum: [low, medium, high]
+      required: [studentId, category, title, description, priority]
+
+    UpdateComplaintBody:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [open, in_progress, resolved, closed]
+        priority:
+          type: string
+          enum: [low, medium, high]
+      required: [status]
+
+    Visitor:
+      type: object
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        studentName:
+          type: string
+        visitorName:
+          type: string
+        visitorPhone:
+          type: string
+        relationship:
+          type: string
+        purpose:
+          type: string
+        checkInTime:
+          type: string
+        checkOutTime:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+      required: [id, studentId, studentName, visitorName, visitorPhone, relationship, purpose, checkInTime, createdAt]
+
+    CreateVisitorBody:
+      type: object
+      properties:
+        studentId:
+          type: integer
+        visitorName:
+          type: string
+        visitorPhone:
+          type: string
+        relationship:
+          type: string
+        purpose:
+          type: string
+        checkInTime:
+          type: string
+      required: [studentId, visitorName, visitorPhone, relationship, purpose, checkInTime]
+
+    DashboardStats:
+      type: object
+      properties:
+        totalStudents:
+          type: integer
+        activeStudents:
+          type: integer
+        totalRooms:
+          type: integer
+        availableRooms:
+          type: integer
+        occupiedRooms:
+          type: integer
+        totalFeesPending:
+          type: number
+        totalFeesCollected:
+          type: number
+        openComplaints:
+          type: integer
+        visitorsToday:
+          type: integer
+        occupancyRate:
+          type: number
+      required: [totalStudents, activeStudents, totalRooms, availableRooms, occupiedRooms, totalFeesPending, totalFeesCollected, openComplaints, visitorsToday, occupancyRate]
+
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [student_registered, room_allocated, fee_paid, complaint_filed, visitor_logged]
+        message:
+          type: string
+        timestamp:
+          type: string
+        entityId:
+          type: integer
+      required: [id, type, message, timestamp]
